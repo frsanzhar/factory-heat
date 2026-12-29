@@ -1,0 +1,4 @@
+__pycache__/
+raw/*
+!raw/butler-*.json
+.DS_Store
