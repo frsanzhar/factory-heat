@@ -1,0 +1,7 @@
+sample,model,n,MAE,RMSE,within_025,within_050,direction_hits,beats_prior
+all,prior,26,0.68269,0.81649,7,9,0,0
+all,drift,26,0.67941,0.82937,6,12,15,14
+all,thermal,26,0.68043,0.83477,6,12,14,13
+processed,prior,10,0.779,0.89406,2,2,0,0
+processed,drift,10,0.76046,0.92603,2,4,7,6
+processed,thermal,10,0.78756,0.9376,1,4,6,5

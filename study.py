@@ -35,15 +35,19 @@ def observations():
             yield d, quarter(d), contrast(b["LST_Night_1km"], b["QC_Night"])
 
 
+def dates_used(q):
+    year, n = map(int, q.split("Q"))
+    start = date(year, 3*n-2, 1)
+    first = start + timedelta(days=(-(start-date(year, 1, 1)).days) % 8)
+    return [first + timedelta(days=8*i) for i in range(10)]
+
+
 def aggregate(rows):
     groups = {}
     for d, q, heat in rows:
         groups.setdefault(q, {})[d] = heat
     for q, values in groups.items():
-        year, n = map(int, q.split("Q"))
-        start = date(year, 3*n-2, 1)
-        first = start + timedelta(days=(-(start-date(year, 1, 1)).days) % 8)
-        dates = [first + timedelta(days=8*i) for i in range(10)]
+        dates = dates_used(q)
         if any(d not in values for d in dates):
             continue
         valid = [values[d] for d in dates if values[d] is not None]

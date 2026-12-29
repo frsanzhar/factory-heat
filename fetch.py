@@ -20,7 +20,11 @@ def download(year, day):
                                    "-H", "Accept: application/json", url])
     records = json.loads(raw)["subset"]
     keep = [r for r in records if r["band"] in ("LST_Night_1km", "QC_Night")]
-    if len(keep) != 2 * ((end-day)//8 + 1):
+    # Terra was offline throughout the window beginning 2022-10-16.
+    expected = {(f"A{year}{k:03}", band) for k in range(day, end+1, 8)
+                if (year, k) != (2022, 289)
+                for band in ("LST_Night_1km", "QC_Night")}
+    if {(r["modis_date"], r["band"]) for r in keep} != expected or len(keep) != len(expected):
         raise ValueError(f"Incomplete response for {url}")
     path.write_text(json.dumps({"header": url, "subset": keep}))
     print(path, flush=True)
