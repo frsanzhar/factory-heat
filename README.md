@@ -1,87 +1,106 @@
-# Can a steel mill’s nighttime heat help predict earnings?
+# Factory Heat · Can satellite observations improve earnings forecasts?
 
-**Steel Dynamics (NASDAQ STLD) · Butler, Indiana · 2016–2025**
+**Steel Dynamics (NASDAQ STLD) · Three US steel mills · 2016–2025**
 
 ## Abstract
 
-Adding satellite heat measurements from the Butler mill gave little evidence of better company-level earnings forecasts. Across 26 walk-forward estimates, the thermal model missed quarterly diluted earnings per share (EPS) by **$0.680 on average**. Repeating the previous quarter’s EPS missed by $0.683. A model using only the historical average change in EPS did slightly better at $0.679. Heat reduced the error in exactly half the comparisons with the previous quarter. The small sample and retrospective satellite archive limit what we can infer about real-time performance.
+Can nighttime temperature at a steel mill tell us anything about quarterly earnings once we know how steel and scrap prices have moved? We compare 26 forecasts of diluted earnings per share (EPS) on the same dates as the [original Butler study](BUTLER.md). The expanded model correctly predicted the direction of earnings changes in **22 of 26 quarters (84.6%)**, up from **14 of 26 (53.8%)**. Its mean absolute error fell by **29.6%**, from $0.680 to $0.479 per share.
 
-![Reported EPS and two forecasts by quarter](forecasts.png)
+The distinction between direction and magnitude matters. **Prices alone gave the smallest dollar error**, $0.454 per share. Adding three satellite measurements to the price model yielded two more correct directions but raised average error by 2.5 cents. This sample provides little evidence of a consistent advantage from satellite heat once prices are known.
 
-## How accurate was the model?
+![Mean absolute error and directional accuracy across six forecasts](metrics.png)
 
-Each forecast uses earlier earnings releases for training. The table compares the same 26 quarters from 2019 Q2 through 2025 Q4, with a gap in 2022 Q4. Errors are in dollars per diluted share. Lower values are better for both mean absolute error (MAE) and root mean squared error (RMSE). RMSE gives larger misses more weight.
+## Results on the same 26 quarters
+
+The input history covers ten complete years. The first 12 eligible quarters train the initial model. The evaluation runs from 2019 Q2 through 2025 Q4, excluding 2022 Q4. Each row uses the same training dates, EPS releases and test dates. Direction means the sign of the change from the preceding quarter's EPS. MAE measures the average absolute miss in dollars per share. RMSE gives larger misses more weight.
 
 | Forecast | MAE | RMSE | Within $0.50 | Correct direction |
 |---|---:|---:|---:|---:|
-| Previous EPS | $0.6827 | **$0.8165** | 9/26 | No change predicted |
-| Previous EPS + average historical change | **$0.6794** | $0.8294 | 12/26 | 15/26 (57.7%) |
-| Previous EPS + change estimated from heat | $0.6804 | $0.8348 | 12/26 | 14/26 (53.8%) |
+| Repeat previous EPS | $0.683 | $0.816 | 9/26 | Predicts no change |
+| Average historical change | $0.679 | $0.829 | 12/26 | 15/26 (57.7%) |
+| Original Butler model | $0.680 | $0.835 | 12/26 | 14/26 (53.8%) |
+| Three mills | $0.746 | $0.869 | 11/26 | 13/26 (50.0%) |
+| Steel and scrap prices | **$0.454** | **$0.546** | 12/26 | 20/26 (76.9%) |
+| Three mills plus prices | $0.479 | $0.555 | **14/26** | **22/26 (84.6%)** |
 
-The thermal model predicted an increase in **25 of 26 quarters**. Earnings actually rose 15 times. Simply predicting an increase every time would have beaten its directional score. The only predicted decline came in 2025 Q3, when EPS rose from $2.01 to $2.74.
+[Quarterly forecasts](comparison.csv) · [Scores](comparison_scores.csv) · [Paired error differences](paired.csv)
 
-![Quarterly reduction in absolute error relative to previous EPS](errors.png)
+![Reported EPS, original and expanded forecasts, and quarterly reductions in absolute error](comparison.png)
 
-The largest improvement and the largest deterioration came in consecutive quarters. In 2022 Q2, the model reduced absolute error by $0.307. In Q3, it increased error by $0.308 as earnings fell. The apparent 0.33% reduction in MAE versus repeating EPS is small enough that removing the best quarter reverses the ranking. The comparison with average historical change is especially informative because both models allow for a trend, while only one uses heat.
+The expanded forecast came closer than the original in 18 quarters. The biggest improvement occurred in **2022 Q3**. EPS fell from $6.44 to $5.03. Butler alone predicted $6.75, while the combined forecast was $5.52. In **2022 Q1**, the opposite happened. EPS rose to $5.71. Butler predicted $5.63 and the combined model predicted $4.86.
 
-[Quarterly forecasts](backtest.csv) · [All scores](scores.csv) · [Company releases and EPS](earnings.csv)
+### What did heat add beyond prices?
 
-## From satellite observations to a quarterly measure
+The combined model beat prices alone on absolute error in exactly 13 of 26 quarters. Adding heat corrected four direction calls (2019 Q2, 2019 Q3, 2024 Q4 and 2025 Q4) and lost two (2020 Q2 and Q3). The distinction is particularly clear in 2025 Q4. The combined model correctly anticipated a fall from $2.74, but it predicted $2.64 while reported EPS was $1.82.
 
-![Quarterly nighttime surface temperature contrast at Butler](heat.png)
+We resampled paired absolute errors in circular blocks of four consecutive scored observations, with 10,000 draws and seed 2025. The estimated average reduction relative to Butler was $0.201 per share, with an approximate 95% percentile interval of $0.060 to $0.346. Relative to prices alone the reduction was **−$0.025**, with an interval of **−$0.083 to +$0.033**. These descriptive intervals depend on the block length and reuse the fitted forecasts. They cannot account for research decisions made after studying the original sample.
 
-The ten complete calendar years contain 460 scheduled eight-day windows. The [ORNL catalog](https://modis.ornl.gov/rst/api/v1/MOD11A2/dates?latitude=41.37064&longitude=-84.917454) lists 459. The window beginning October 16, 2022 coincided with [Terra’s science outage](https://modis.gsfc.nasa.gov/sci_team/meetings/202305/presentations/cal/01_Schwenger_MODISVIIRSInstOps.pdf#page=4). Of 400 intended feature windows, 330 passed the quality checks. Two quarters fell short of the six usable windows required by the pilot. Both 2018 Q1 and 2022 Q4 had five, and 2022 Q4 also lacked one scheduled record. The first 12 of the remaining 38 quarters formed the initial training sample.
+## Data and measurement
 
-The [Butler plant coordinates](https://www.gem.wiki/Steel_Dynamics_Butler_plant) are 41.37064° N, 84.917454° W. We request a 9 × 9 grid around that point from the [ORNL DAAC subset service](https://modis.ornl.gov/rst/api/v1/). Terra MODIS [MOD11A2](https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD11A2) provides eight-day land surface temperatures at roughly one kilometre resolution. A pixel includes roofs, roads and surrounding ground. Furnace temperature and tonnes produced remain unobserved.
+![Thermal contrast at all three mills and estimated movements in steel and scrap prices](signals.png)
 
-1. For each nighttime grid, discard raw values below 7500. Retain mandatory quality codes 0 or 1 and estimated error classes 0 or 1 (up to 2 K). Composite quality summarizes the contributing days. Individual nights can still be poor.
-2. Subtract the median of the outer two rings from the center pixel, leaving a two-pixel buffer. Require a valid center and at least 28 of 56 controls. Multiply the raw difference by 0.02 to obtain degrees Celsius.
-3. Take the first ten complete eight-day windows starting within each quarter. Require all ten records and at least six valid contrasts. Missing temperatures stay blank. The quarterly feature is the median valid contrast.
+### Plant observations
 
-The buffer reduces spillover from nearby industrial land. It also introduces a potential bias if the outer area is predominantly farmland. A persistent urban heat difference could survive this adjustment even during a shutdown.
+We collected 459 eight-day Terra MODIS composites per location, or **1,377 site observations**. The same satellite dates recur across sites. Each plant has 400 intended measurement windows, ten per quarter. The counts below show how many passed pixel quality checks and how many quarters met the aggregation rule.
 
-[Coverage by quarter](coverage.csv) · [Within-quarter observations](heat.csv) · [Quarterly features](quarterly.csv) · [Cached satellite grids](raw/)
+| Mill and coordinate source | Latitude | Longitude | Usable windows | Eligible quarters |
+|---|---:|---:|---:|---:|
+| [Butler, Indiana](https://www.gem.wiki/Steel_Dynamics_Butler_plant) | 41.370640 | −84.917454 | 330 | 38 |
+| [Columbia City, Indiana](https://www.gem.wiki/Steel_Dynamics_Columbia_City_plant) | 41.121613 | −85.348602 | 341 | 37 |
+| [Columbus, Mississippi](https://www.gem.wiki/Steel_Dynamics_Columbus_plant) | 33.447580 | −88.572683 | 338 | 37 |
+
+The [ORNL DAAC subset service](https://doi.org/10.3334/ORNLDAAC/1600) supplies [MOD11A2 nighttime land surface temperatures and quality flags](https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD11A2). We apply the original measurement rule independently at each site.
+
+1. Use a 9 × 9 grid at roughly 1 km resolution. Retain temperatures with raw value at least 7,500, mandatory quality code 0 or 1 and estimated error class 0 or 1.
+2. Subtract the median of the outer two rings from the center pixel, requiring a valid center and at least 28 of 56 controls. Multiply the difference by 0.02 to express it in °C.
+3. Take the median contrast in the first ten complete windows starting in the quarter. Require all ten records and at least six valid contrasts. A gap in the chart means that the site failed this rule.
+
+The original Butler calendar excludes 2018 Q1 and 2022 Q4. Butler had only five valid windows in each. A [Terra outage](https://modis.gsfc.nasa.gov/sci_team/meetings/202305/presentations/cal/01_Schwenger_MODISVIIRSInstOps.pdf#page=4) also removed the October 16, 2022 composite at all three sites. Missing values at an added site are replaced by that site's training mean for the relevant fit. A one-kilometre pixel includes buildings, roads and open land. Snow, clouds and local land cover can change the measurement independently of production.
+
+[Satellite grids](raw/) · [Plant coverage and processing dates](plant_coverage.csv) · [Quarterly inputs](features.csv)
+
+### Steel selling prices and raw material costs
+
+We extracted the steel segment's average selling price per ton and average ferrous scrap cost per ton melted from [Steel Dynamics’ original earnings releases](earnings.csv). The [company price table](unit_prices.csv) includes 2015 Q4 for the first lag. Only the **preceding quarter's** company prices enter a forecast. Using the current quarter's realized selling price would give the model information released with the target.
+
+To estimate price changes within the quarter, we retrieve the US Bureau of Labor Statistics producer price indexes for [steel mill products (WPU1017)](https://fred.stlouisfed.org/series/WPU1017) and [iron and steel scrap (WPU1012)](https://fred.stlouisfed.org/series/WPU1012) from [ALFRED](https://alfred.stlouisfed.org/). Each forecast uses the [archived values available on its own cutoff date](ppi.csv). For each series separately, we calculate
+
+    estimated change per ton = previous company price × (quarter-to-date mean index / previous quarter mean index − 1)
+
+The two preceding months within the current quarter were available at 39 of 40 cutoffs. For December 28, 2025, the latest observation was September because [BLS delayed October and November data until January](https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm). We carried forward the prior price levels, setting both estimated changes to zero. These national indexes approximate movements in company prices. Contracts, inventories, product mix and scrap grades can cause actual costs to diverge.
 
 ## Forecast design and timing
 
-We retain the pilot specification. On the 28th of the quarter’s final month, take the most recent prior-quarter diluted EPS and estimate the following relation by ordinary least squares.
+Each estimate is made as of the 28th of the quarter's final month. This is a **near-quarter-end estimate** of earnings that will be reported later. At each cutoff we refit on earlier eligible quarters with public EPS releases. The response is the change in diluted EPS, which is added to the previous EPS to obtain the dollar forecast.
 
-    EPS(t) − EPS(t−1) = α + β × thermal contrast(t) + error(t)
+The original model uses ordinary least squares on Butler heat. The three new models use ridge regression with an unpenalized intercept and a fixed penalty of 4 on the sum-of-squares scale. Training means and standard deviations are recomputed at every step. The combined model uses five predictors, one thermal contrast for each mill and two estimated price changes. The price and heat comparisons use the same fitting procedure with the other group omitted. The comparison with the original model changes both inputs and estimation method.
 
-The predicted change is added to previous EPS. Each quarter we refit using all eligible earlier quarters whose earnings were public by the cutoff. The average-change benchmark uses the same training observations with the heat term removed. The starting value comes from 2015 Q4. Each row of the earnings file links to the original company release, using the consolidated diluted EPS line including losses. Forecasts are rounded to four decimals before scoring.
+### Were the satellite grids available in time?
 
-**Could these estimates have been made in real time?** Some older satellite grids were reprocessed years after observation. The main test uses historical observation dates, so it cannot establish what an investor could have downloaded then. A second test keeps only dates when the archived grids for the forecast and its entire training set had processing dates on or before the cutoff.
+Some archived grids were reprocessed years after observation. Restricting the comparison to forecasts where all training and current grids had processing dates by the cutoff leaves ten quarters. Both price-based models got nine directions right.
 
-| Processing-date check | Quarters | MAE | RMSE |
+| Model | MAE | RMSE | Direction |
 |---|---:|---:|---:|
-| Previous EPS | 10 | $0.7790 | $0.8941 |
-| Average change | 10 | $0.7605 | $0.9260 |
-| Thermal model | 10 | $0.7876 | $0.9376 |
+| Original Butler model | $0.788 | $0.938 | 6/10 |
+| Prices alone | $0.534 | $0.607 | 9/10 |
+| Three mills plus prices | $0.527 | $0.598 | 9/10 |
 
-Here the thermal model has the highest error by both measures. Processing dates cannot confirm the time of public release. This small subset is a sensitivity check, and the original pilot already examined two winters in the broader sample. A prospective test would need timestamped snapshots.
+Processing dates do not establish the exact public release time. This is a retrospective study of one company, and the evaluation period was already examined in the original project. The next useful test is to freeze the models and record their predictions and available inputs before future earnings releases.
 
-## Discussion
+## Reproduce the study
 
-A mill can run hot while its owner earns less. Higher throughput may raise both surface temperature and shipments, yet a narrowing spread between steel prices and scrap costs can erase the gain in profit. Steel Dynamics also earns income from fabrication and recycling, as its [first-quarter 2024 discussion](https://ir.steeldynamics.com/steel-dynamics-reports-first-quarter-2024-results/) illustrates. Snow cover and different clear nights across pixels further complicate the thermal comparison.
-
-The next useful test would compare heat with plant-level output or documented shutdowns. That would help distinguish a weak measure of production from a weak connection between local production and consolidated profit. With one site and 26 sequential forecast errors, the present findings do not establish a repeatable advantage.
-
-## Reproduction
-
-The cached study runs offline with Python 3.10 or later. The archive test checks the fixed 2016–2025 sample, both satellite bands, the known outage and the earnings calendar.
-
-```sh
-python3 -m unittest -v
-python3 study.py
-python3 evaluate.py
-```
-
-To regenerate the three figures, install the plotting dependency in a virtual environment with Python 3.14.
+The committed data support offline replication. Use Python 3.14 and install the pinned numerical and plotting dependencies once.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python figures.py
+.venv/bin/python study.py
+.venv/bin/python evaluate.py
+.venv/bin/python expanded.py
+.venv/bin/python charts.py
+.venv/bin/python -m unittest -v
 ```
 
-To restore missing satellite cache files, run `python3 fetch.py 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025` with curl installed. Existing files are skipped. ORNL requests can time out, so restart the command if interrupted. A later data revision may change the results.
+The tests verify the grid dates and bands, vintage cutoffs, missing-value handling and exact reproduction of the earlier Butler predictions. They also perturb future information to check that earlier predictions remain unchanged.
+
+Optional online refreshes use curl. Run `python3 prices.py` for ALFRED vintages, `python3 mills.py` for missing Columbia City and Columbus batches, and `python3 fetch.py 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025` for missing Butler batches. Satellite downloads skip existing files and can be resumed. The company EPS and unit prices are transcribed from the releases linked in each earnings row.

@@ -23,9 +23,9 @@ def contrast(temp, qc):
         return round((temp[40] - median(controls)) * .02, 3)
 
 
-def observations():
+def observations(site="butler"):
     bands = {}
-    for path in sorted(Path("raw").glob("butler-*.json")):
+    for path in sorted(Path("raw").glob(f"{site}-*.json")):
         for r in json.loads(path.read_text())["subset"]:
             d = date.fromisoformat(r["calendar_date"])
             bands.setdefault(d, {})[r["band"]] = r["data"]

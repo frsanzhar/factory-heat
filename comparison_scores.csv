@@ -1,0 +1,13 @@
+sample,model,n,MAE,RMSE,within_050,direction_hits,beats_butler
+all,prior,26,0.68269,0.81649,9,,13
+all,drift,26,0.67941,0.82937,12,15,11
+all,butler,26,0.68043,0.83477,12,14,
+all,three_mills,26,0.74621,0.86919,11,13,10
+all,prices,26,0.45447,0.54557,12,20,20
+all,combined,26,0.47921,0.55468,14,22,18
+processed,prior,10,0.779,0.89406,2,,5
+processed,drift,10,0.76046,0.92603,4,7,4
+processed,butler,10,0.78756,0.9376,4,6,
+processed,three_mills,10,0.78495,0.94379,4,6,5
+processed,prices,10,0.53383,0.60705,3,9,8
+processed,combined,10,0.52734,0.59787,6,9,6

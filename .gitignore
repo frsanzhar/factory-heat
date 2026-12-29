@@ -3,3 +3,5 @@ raw/*
 !raw/butler-*.json
 .DS_Store
 .venv/
+!raw/columbia-*.json
+!raw/columbus-*.json

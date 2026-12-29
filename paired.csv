@@ -1,0 +1,4 @@
+baseline,candidate,MAE_reduction,lower_95,upper_95,wins
+butler,combined,0.20122,0.06026,0.34565,18
+butler,prices,0.22596,0.11511,0.34697,20
+prices,combined,-0.02474,-0.08269,0.03263,13
